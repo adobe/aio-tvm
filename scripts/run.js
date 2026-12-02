@@ -58,7 +58,7 @@ async function run (args) {
   // user can specify path to action
   const specifiedPath = args[1] && args[1].indexOf('=') < 0 && args[1]
 
-  const action = yaml.safeLoad(fs.readFileSync('manifest.yml', 'utf8')).packages.tvm.actions[actionName]
+  const action = yaml.load(fs.readFileSync('manifest.yml', 'utf8')).packages.tvm.actions[actionName]
   if (!action) { throw new Error(`Action ${actionName} does not exist`) }
 
   const defaultParams = { ...action.inputs }
