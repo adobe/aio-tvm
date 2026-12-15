@@ -341,6 +341,20 @@ describe('processRequest (abstract)', () => {
         expect(metrics.setMetricsURL).toHaveBeenCalledWith('https://example.com/aio/metrics/recordtvmmetrics')
         expect(metrics.incBatchCounter).toHaveBeenCalledWith('error_count', fakeParams.owNamespace, '500')
       })
+      test('when basic auth is missing, request_count is still incremented', async () => {
+        delete fakeParams.__ow_headers.authorization
+        const response = await tvm.processRequest(fakeParams)
+        expect(response.statusCode).toEqual(403)
+        expect(metrics.incBatchCounter).toHaveBeenCalledWith('request_count', fakeParams.owNamespace, undefined)
+        expect(metrics.incBatchCounter).toHaveBeenCalledWith('user_error_count', fakeParams.owNamespace, '403')
+      })
+      test('when request params are invalid, request_count is still incremented', async () => {
+        delete fakeParams.approvedList
+        const response = await tvm.processRequest(fakeParams)
+        expect(response.statusCode).toEqual(400)
+        expect(metrics.incBatchCounter).toHaveBeenCalledWith('request_count', fakeParams.owNamespace, undefined)
+        expect(metrics.incBatchCounter).toHaveBeenCalledWith('user_error_count', fakeParams.owNamespace, '400')
+      })
     })
 
     describe('deny list enabled', () => {
